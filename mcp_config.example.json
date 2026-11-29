@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "contractshield-skillpay": {
+      "command": "python3",
+      "args": ["mcp_server.py"],
+      "env": {
+        "AP_APP_ID": "",
+        "AP_APP_KEY": "",
+        "AP_PUB_KEY": "",
+        "AP_CURRENT_ENV": "sandbox",
+        "AP_MERCHANT_TIER": "personal_agent",
+        "AP_RETURN_URL": "http://127.0.0.1:8090/api/alipay/return",
+        "AP_NOTIFY_URL": "http://127.0.0.1:8090/api/alipay/notify",
+        "CONTRACTSHIELD_DB_PATH": "data/contractshield_ledger.db"
+      }
+    },
+    "mcp-server-alipay": {
+      "command": "npx",
+      "args": ["-y", "@alipay/mcp-server-alipay"],
+      "env": {
+        "AP_APP_ID": "填入你的支付宝开放平台APPID（个人实名开发者即可免费获取）",
+        "AP_APP_KEY": "填入你的应用私钥（RSA2 PKCS8 单行Base64）",
+        "AP_PUB_KEY": "填入你的支付宝公钥（注意是支付宝公钥而非应用公钥）",
+        "AP_CURRENT_ENV": "sandbox",
+        "AP_RETURN_URL": "https://your-domain.example/api/alipay/return",
+        "AP_NOTIFY_URL": "https://your-domain.example/api/alipay/notify",
+        "AP_SELECT_TOOLS": "create-alipay-payment-agent,query-alipay-payment,refund-alipay-payment,query-alipay-refund"
+      }
+    }
+  }
+}

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>契卫 AI · 支付宝 SkillPay 智能合同精审与红线批注收银台 | PAYATHON 2026</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <!-- Mandatory Statutory Compliance & Gateway Mode Strip -->
+  <div class="compliance-banner">
+    <div>
+      ⚖️ <strong>合规声明：</strong>AI 合规辅助建议，仅供参考，不构成正式法律意见书；所有引用均严格限定真实有效《民法典》《劳动合同法》条文，内置 PII 隐私自动脱敏。
+    </div>
+    <div class="gateway-pill" id="gatewayModeBadge">正在检测支付宝 RSA2 网关环境...</div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">契</div>
+      <div>
+        <div class="brand-title">契卫 AI · 支付宝 SkillPay 智能合同精审与红线收银台</div>
+        <div class="brand-sub">
+          <span>Alipay PAYATHON 2026 商业闭环旗舰作品</span>
+          <span class="track-tag">Skill Pay 单次付费</span>
+          <span class="track-tag">Machine Pay · HTTP 402</span>
+          <span class="track-tag">Vibe Pay 通行证</span>
+          <span class="track-tag">个人免执照 create-alipay-payment-agent</span>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" id="tabWorkbenchBtn" onclick="switchView('workbench')">
+        🛡️ 合同风险预检与精审工作台
+      </button>
+      <button class="tab-btn" id="tabLedgerBtn" onclick="switchView('ledger')">
+        💰 商家支付宝实时账本与 SLA 退款审计
+        <span class="revenue-chip" id="navNetRevenue">¥0.00</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: CONTRACT AUDIT WORKBENCH ==================== -->
+    <section class="view-panel active" id="viewWorkbench">
+      <div class="workbench-grid">
+        <!-- Left Input & Sample Switcher -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📄 选择真实场景脱敏样本或粘贴合同</h2>
+            <span style="font-size:11.5px;color:#64748b;">6 大高频踩坑场景一键切换</span>
+          </div>
+
+          <div class="sample-grid" id="sampleGrid"></div>
+
+          <label class="input-label" for="contractTitle">合同标题</label>
+          <input class="text-input" id="contractTitle" type="text" placeholder="例如：互联网大厂劳动合同及竞业协议" style="margin-bottom:10px;" />
+
+          <label class="input-label" for="contractText">待审合同全文（自动对身份证/手机号/银行卡执行本地脱敏）</label>
+          <textarea class="contract-textarea" id="contractText" placeholder="在此粘贴合同全文，或点击上方 6 个典型商业合同样本..."></textarea>
+
+          <div class="upload-bar">
+            <span id="charCounter">当前字数：0 字</span>
+            <label class="file-label">
+              📎 上传本地 .docx / .txt 合同
+              <input type="file" id="fileUploadInput" accept=".docx,.txt,.md" style="display:none" onchange="handleFileUpload(event)" />
+            </label>
+          </div>
+
+          <button class="btn-primary" id="runPreviewBtn" onclick="runFreePreview()">
+            🔍 立即免费初筛预检（秒级识别首条高危红线）
+          </button>
+
+          <!-- Vibe Pass Quick Redemption -->
+          <div class="pass-redeem-box">
+            <input class="text-input mono" id="passCodeInput" type="text" placeholder="持有 Vibe Pay 10次通行证？输入 VPASS-XXXX-XXXX 免扫码秒解锁" />
+            <button class="btn-secondary" onclick="redeemVibePass()">⚡ 核销通行证解锁</button>
+          </div>
+        </div>
+
+        <!-- Right Audit Preview / Paywall / Unlocked Report -->
+        <div class="card" id="auditResultContainer">
+          <div style="text-align:center;padding:64px 24px;color:#64748b;">
+            <div style="font-size:42px;margin-bottom:12px;">🛡️</div>
+            <h3 style="color:#0a2540;margin:0 0 8px;">先免费诊断风险，有价值再用支付宝买单</h3>
+            <p style="font-size:13.5px;max-width:480px;margin:0 auto;">
+              点击左侧任一典型合同样本并执行「免费初筛预检」，即可免费查看综合风险分与第 1 条高危霸王条款完整法条剖析，体验「支付宝三档收银台 → RSA2 验签解锁 → Word 修订稿导出 → SLA 异常自动原路退款」全链路商业闭环。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MERCHANT REVENUE LEDGER & SLA AUDIT ==================== -->
+    <section class="view-panel" id="viewLedger">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">支付宝累计入账总额（Gross Settled）</div>
+          <div class="kpi-val" id="kpiGross">¥0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SLA 自动/主动原路退款总额（alipay.trade.refund）</div>
+          <div class="kpi-val danger" id="kpiRefund">¥0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">商家支付宝净营收（Net Revenue CNY）</div>
+          <div class="kpi-val emerald" id="kpiNet">¥0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SHA-256 防篡改审计账本哈希链状态</div>
+          <div class="kpi-val emerald" id="kpiChain" style="font-size:19px;margin-top:12px;">✅ 100% 校验通过</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <h3 class="card-title">📊 三大支付宝商业赛道净营收分布 & 有效 Vibe Pass 通行证池</h3>
+          <button class="btn-secondary" onclick="loadLedger()">🔄 刷新实时账本</button>
+        </div>
+        <div id="trackBreakdownBar" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;"></div>
+        <div id="activePassesWrap" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="ledger-split">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🧾 实时支付宝订单与一键 SLA 异常退款演练台</h3>
+            <span style="font-size:12px;color:#64748b;">支持并发回调幂等防重放验证</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>商户订单号 / 支付宝交易号</th>
+                  <th>赛道档位</th>
+                  <th>实付金额</th>
+                  <th>状态 / 回调次数</th>
+                  <th>SLA 退款操作</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">⛓️ SHA-256 不可篡改资金结算哈希链流水</h3>
+          </div>
+          <div style="overflow-x:auto;max-height:460px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>事件类型</th>
+                  <th>变动 (CNY)</th>
+                  <th>净额 (CNY)</th>
+                  <th>哈希链指纹</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerEventsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ALIPAY AI PAY CASHIER MODAL ==================== -->
+  <div class="modal-backdrop" id="cashierModal">
+    <div class="cashier-modal">
+      <div class="cashier-top">
+        <h3>
+          <span style="background:#fff;color:#1677ff;width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">支</span>
+          支付宝 AI 付智能收银台 · 契卫 AI 合规精审解锁
+        </h3>
+        <button class="close-btn" onclick="closeCashierModal()">✕</button>
+      </div>
+      <div class="cashier-body">
+        <div>
+          <div style="font-size:12.5px;color:#475569;margin-bottom:10px;">
+            请选择适合您的支付宝结算方式（支持个人免执照 <code class="mono">create-alipay-payment-agent</code> 与企业 RSA2 双通道）：
+          </div>
+          <div class="plan-cards" id="cashierPlanCards"></div>
+
+          <div class="token-meter-box" id="cashierMeterDetail"></div>
+        </div>
+
+        <div class="qr-column">
+          <div style="width:100%;">
+            <div style="font-size:12px;color:#64748b;">应付人民币金额</div>
+            <div style="font-size:34px;font-weight:800;color:#0a2540;line-height:1.15;margin:4px 0;" id="cashierAmountDisplay">¥9.90</div>
+            <div class="mono" style="font-size:11px;color:#64748b;" id="cashierOrderNoDisplay">订单创建中...</div>
+          </div>
+
+          <div class="qr-frame" id="cashierQrFrame">
+            <span style="font-size:12px;color:#94a3b8;">正在生成动态收款码...</span>
+          </div>
+
+          <div style="width:100%;">
+            <label class="sla-drill-toggle">
+              <input type="checkbox" id="slaFaultDrillCheckbox" onchange="recreateOrderForPlan()" />
+              <span><strong>SLA 异常自动退款演练：</strong>模拟付款成功后 Word 渲染故障，验证系统自动触发 <code class="mono">alipay.trade.refund</code> 原路全额退回买家！</span>
+            </label>
+
+            <button class="btn-primary" id="sandboxScanPayBtn" onclick="triggerSandboxScanPay()" style="margin-bottom:8px;">
+              📱 沙箱一键模拟支付宝扫码付款（RSA2 签名回调）
+            </button>
+            <button class="btn-secondary" style="width:100%;" onclick="pollVerifyCurrentOrder()">
+              🔍 我已完成手机扫码，主动调用 alipay.trade.query 核验
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HTTP 402 Challenge Inspector Modal -->
+  <div class="modal-backdrop" id="http402Modal">
+    <div class="cashier-modal" style="max-width:740px;">
+      <div class="cashier-top" style="background:#0a2540;">
+        <h3>🤖 HTTP 402 Machine Pay 智能体自动买单挑战载荷（兼容 alipay-bot）</h3>
+        <button class="close-btn" onclick="document.getElementById('http402Modal').classList.remove('open')">✕</button>
+      </div>
+      <div style="padding:20px 24px;">
+        <p style="margin:0 0 10px;font-size:13px;color:#334155;">
+          当 Claude / Cursor / OpenClaw 智能体在未付款状态下请求完整报告或 <code class="mono">.docx</code> 导出接口时，服务端自动返回标准 <strong>HTTP 402 Payment Required</strong> 与 <code class="mono">amtPaymentLink</code> 响应头，驱动 <code class="mono">alipay-payment-skill</code> 自动唤起支付宝完成结算：
+        </p>
+        <pre id="http402JsonPre" class="token-meter-box" style="max-height:360px;overflow:auto;margin:0;"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

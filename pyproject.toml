@@ -1,0 +1,28 @@
+[project]
+name = "contractshield-alipay-skillpay"
+version = "1.0.0"
+description = "契卫 AI (ContractShield SkillPay) — 支付宝 PAYATHON 2026 智能合同精审与红线批注收银台 (Skill Pay + Token Pay + Vibe Pay)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "cryptography>=43.0.0",
+    "python-docx>=1.1.2",
+    "qrcode>=8.0",
+    "pillow>=10.4.0",
+    "pydantic>=2.9.0",
+    "httpx>=0.27.0",
+    "python-multipart>=0.0.12",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q --disable-warnings"

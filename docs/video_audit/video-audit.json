@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-11-25T16:17:31.394059+00:00",
+  "input": "docs/demo_walkthrough.mp4",
+  "source_sha256": "f3d531ffd7a7d025f4d902793a52316d1c683323460c34d9808c9777b11a0ef9",
+  "codec": "h264",
+  "pixel_format": "yuv420p",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "decoded_frame_count": 5484,
+  "container_duration_seconds": 228.5,
+  "full_decode_ok": true,
+  "decode_error": "",
+  "sample_frame_indices": [
+    0,
+    1097,
+    2193,
+    3290,
+    4386,
+    5483
+  ],
+  "contact_sheet": "docs/video_audit/encoded-contact-sheet.png",
+  "contact_sheet_error": "",
+  "technical_pass": true,
+  "mismatches": [],
+  "visual_acceptance": "UNVERIFIED: inspect encoded frames and play full clip"
+}
